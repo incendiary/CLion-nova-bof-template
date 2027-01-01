@@ -1,4 +1,5 @@
 #!/bin/bash
+set -e
 
 
 CC_x64="x86_64-w64-mingw32-gcc"
@@ -21,11 +22,13 @@ compile() {
 
 # main
 
-# check for a cross-compiler
-if [ ! $(command -v ${CC_x64}) ]; then
-        echo "No cross-compiler detected. Try: apt-get install mingw-w64"
-        exit
-fi
+# check for both cross-compilers
+for cc in ${CC_x64} ${CC_x86} ; do
+   if ! command -v ${cc} >/dev/null ; then
+      echo "Cross-compiler ${cc} not found. Try: apt-get install mingw-w64"
+      exit 1
+   fi
+done
 
 [ -d obj ] || mkdir obj
 
