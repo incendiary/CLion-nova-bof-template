@@ -5,7 +5,7 @@ project(CLionBOFTemplate)
 set(CMAKE_C_STANDARD 11)
 
 # Add include directories
-include_directories(${CMAKE_SOURCE_DIR}/include)
+include_directories(${CMAKE_SOURCE_DIR})
 
 # Add example BOFs as libraries (optional)
 add_library(example_bof SHARED examples/hello/hello.c)

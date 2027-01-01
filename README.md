@@ -21,8 +21,7 @@ A reusable project template for developing [Beacon Object Files (BOFs)](https://
 ```
 .
 ├── CMakeLists.txt          # Top-level CMake configuration
-├── include/
-│   └── beacon.h            # Cobalt Strike Beacon API header
+├── beacon.h                # Cobalt Strike Beacon API header
 ├── src/
 │   └── user_bof.c          # Placeholder for your own BOF code
 ├── examples/
