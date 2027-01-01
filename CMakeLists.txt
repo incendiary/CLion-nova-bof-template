@@ -25,6 +25,7 @@ find_program(MINGW_X64 x86_64-w64-mingw32-gcc)
 find_program(MINGW_X86 i686-w64-mingw32-gcc)
 if(MINGW_X64 AND MINGW_X86)
   file(GLOB USER_BOFS CONFIGURE_DEPENDS src/*.c)
+  file(GLOB_RECURSE USER_HEADERS CONFIGURE_DEPENDS src/*.h)
   foreach(source ${USER_BOFS})
     get_filename_component(name ${source} NAME_WE)
     foreach(arch x64 x86)
@@ -33,7 +34,7 @@ if(MINGW_X64 AND MINGW_X86)
       add_custom_command(
         OUTPUT ${object}
         COMMAND ${MINGW_${ARCH}} -c ${source} -o ${object} -I${CMAKE_SOURCE_DIR} -DBOF
-        DEPENDS ${source} ${CMAKE_SOURCE_DIR}/beacon.h
+        DEPENDS ${source} ${CMAKE_SOURCE_DIR}/beacon.h ${USER_HEADERS}
         VERBATIM)
       list(APPEND USER_OBJECTS ${object})
     endforeach()
