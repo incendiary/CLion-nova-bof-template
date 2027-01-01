@@ -50,8 +50,8 @@ Each example directory contains:
 
 ### Prerequisites
 
-- JetBrains CLion (or any CMake-capable toolchain)
-- `mingw-w64` for cross-compilation on Linux/macOS: `brew install mingw-w64` / `apt install mingw-w64`
+- JetBrains CLion, or CMake 3.15 or later
+- `mingw-w64` on Linux and macOS: `brew install mingw-w64` / `apt install mingw-w64`
 - Cobalt Strike (for `.cna` scripts and live testing)
 
 ### Clone
@@ -69,7 +69,14 @@ clion .
 
 ### Write your BOF
 
-Add your logic to `src/user_bof.c` (entry point `void go(char *args, int alen)`), then update `CMakeLists.txt` if you need additional source files.
+Add your logic to `src/user_bof.c` (entry point `void go(char *args, int alen)`), then build:
+
+```bash
+cmake -B build -S .
+cmake --build build   # produces build/user_bof.x64.o and build/user_bof.x86.o
+```
+
+Each `.c` file in `src/` is a separate BOF. The same build also compile-checks the examples and tests. On Windows, the `.o` files are written only if both mingw-w64 compilers are on `PATH`.
 
 ### Build an example
 
