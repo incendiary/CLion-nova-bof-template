@@ -1,18 +1,18 @@
 # CLion Nova BOF Template
 
-A reusable project template for developing [Beacon Object Files (BOFs)](https://hstechdocs.helpsystems.com/manuals/cobaltstrike/current/userguide/content/topics/beacon-object-files_main.htm) in JetBrains CLion, using CMake and the [Nova](https://novapackage.helpsystems.com/) BOF testing framework.
+A reusable project template for developing [Beacon Object Files (BOFs)](https://hstechdocs.helpsystems.com/manuals/cobaltstrike/current/userguide/content/topics/beacon-object-files_main.htm) in JetBrains CLion, using CMake or per-example build scripts. Derived from the Cobalt Strike [BOF template](https://github.com/Cobalt-Strike/bof_template).
 
-> **Authorised use only.** BOFs produced with this template are for use in authorised red team engagements and security research only. Do not deploy against systems you do not own or have explicit written permission to test.
+> **Authorised use only.** BOFs produced with this template are for use in authorised red team engagements and security research only. Do not deploy against systems you do not own or have explicit written permission to test. Provided as is, with no warranty. You assume all responsibility for how you use it.
 
 ---
 
 ## Features
 
-- **CMake integration** — structured build system with a top-level `CMakeLists.txt`
-- **Cross-compilation scripts** — `build.sh` / `build.bat` in each example for 32-bit and 64-bit targets
-- **Cobalt Strike Aggressor scripts** — `.cna` loader scripts included alongside each BOF
-- **Example BOFs** — several ready-to-reference examples covering common patterns
-- **Unit test suite** — Nova-based test runner to validate BOF behaviour without a live C2
+- **CMake integration**: a top-level `CMakeLists.txt` that builds BOF object files
+- **Build scripts**: `build.sh` / `build.bat` in each example for 32-bit and 64-bit targets
+- **Cobalt Strike Aggressor scripts**: `.cna` loader scripts for the examples (all except `helloWorld`)
+- **Example BOFs**: several ready-to-reference examples covering common patterns
+- **Test suite**: test BOFs for the Beacon API, with a Cobalt Strike test runner
 
 ---
 
@@ -21,29 +21,21 @@ A reusable project template for developing [Beacon Object Files (BOFs)](https://
 ```
 .
 ├── CMakeLists.txt          # Top-level CMake configuration
-├── include/
-│   └── beacon.h            # Cobalt Strike Beacon API header
+├── beacon.h                # Cobalt Strike Beacon API header
 ├── src/
 │   └── user_bof.c          # Placeholder for your own BOF code
-├── examples/
-│   ├── hello/              # "Hello World" BOF
-│   ├── helloWorld/         # Alternate hello variant
-│   ├── demo/               # Basic demo BOF
-│   ├── cs_beacon_info/     # Dump Beacon memory layout and mask info
-│   ├── cs_beacon_syscalls/ # Enumerate syscall addresses exposed by Beacon
-│   ├── cs_format_example/  # Formatted output via BeaconFormatPrintf
-│   ├── cs_key_value/       # Key-value data passing example
-│   └── cs_read_virtual_memory/ # Read a remote process's virtual memory
+├── examples/               # One BOF project per folder (see Examples reference)
 └── tests/
-    ├── src/                # Nova unit tests (integer, string, format, output, etc.)
-    ├── build.sh            # Build and run test suite
+    ├── src/                # Test BOFs (integer, string, format, output, etc.)
+    ├── build.sh            # Compiles the test BOFs
     └── bof_test_runner.cna # Cobalt Strike test runner
 ```
 
 Each example directory contains:
-- `<name>.c` — BOF source
-- `<name>.cna` — Aggressor script to load and invoke the BOF in Cobalt Strike
-- `build.sh` / `build.bat` — cross-compile to `.o` for both architectures
+- one or more `.c` BOF sources
+- `<name>.cna`: Aggressor script to load and invoke the BOF in Cobalt Strike (not in `helloWorld`)
+- `build.sh`: cross-compiles to `.o` for both architectures
+- `build.bat`: compiles to `.o` with MSVC, for the architecture of the Developer Command Prompt
 
 ---
 
@@ -51,8 +43,8 @@ Each example directory contains:
 
 ### Prerequisites
 
-- JetBrains CLion (or any CMake-capable toolchain)
-- `mingw-w64` for cross-compilation on Linux/macOS: `brew install mingw-w64` / `apt install mingw-w64`
+- JetBrains CLion, or CMake 3.15 or later
+- `mingw-w64` on Linux and macOS: `brew install mingw-w64` / `apt install mingw-w64`
 - Cobalt Strike (for `.cna` scripts and live testing)
 
 ### Clone
@@ -70,7 +62,14 @@ clion .
 
 ### Write your BOF
 
-Add your logic to `src/user_bof.c` (entry point `void go(char *args, int alen)`), then update `CMakeLists.txt` if you need additional source files.
+Add your logic to `src/user_bof.c` (entry point `void go(char *args, int alen)`), then build:
+
+```bash
+cmake -B build -S .
+cmake --build build   # produces build/user_bof.x64.o and build/user_bof.x86.o
+```
+
+Each `.c` file in `src/` is a separate BOF. The same build also compile-checks the examples and tests. On Windows, the `.o` files are written only if both mingw-w64 compilers are on `PATH`.
 
 ### Build an example
 
@@ -81,14 +80,14 @@ cd examples/cs_beacon_info
 
 Load the `.o` file into Cobalt Strike via the corresponding `.cna` Aggressor script.
 
-### Run the test suite
+### Build the test suite
 
 ```bash
 cd tests
-./build.sh
+./build.sh       # compiles the test BOFs into tests/obj/
 ```
 
-Or load `bof_test_runner.cna` into a live Cobalt Strike instance to run tests against a real Beacon.
+The script only compiles. To run the tests, load `bof_test_runner.cna` into a live Cobalt Strike instance.
 
 ---
 
@@ -102,21 +101,24 @@ Or load `bof_test_runner.cna` into a live Cobalt Strike instance to run tests ag
 | `cs_beacon_syscalls` | Enumerates syscall numbers and jump addresses exposed through Beacon's API |
 | `cs_format_example` | Demonstrates `BeaconFormatAlloc` / `BeaconFormatPrintf` / `BeaconFormatToString` |
 | `cs_key_value` | Passes structured key-value data from Aggressor to the BOF |
-| `cs_read_virtual_memory` | Reads memory from a target process and returns it to the operator |
+| `cs_read_virtual_memory` | Demonstrates Beacon's virtual memory read API |
+| `calc_popup` | Shows how to import a Win32 API from a BOF |
+
+---
+
+## Credits and licence
+
+Derived from https://github.com/Cobalt-Strike/bof_template, licensed under Apache-2.0. `beacon.h`, the examples other than `calc_popup`, and the tests come from that project. This project adds the CMake build, `src/user_bof.c`, `examples/calc_popup/`, and the CI and repository configuration.
+
+Upstream files changed here: `README.md`, `tests/build.sh`, and `.gitignore`.
+
+This project is also licensed under Apache-2.0: see [LICENSE](LICENSE).
 
 ---
 
 ## Roadmap
 
-| # | Status | Description |
-|---|--------|-------------|
-| #1 | ✅ Done | Secret scan (gitleaks + TruffleHog, pre-commit + CI) |
-| #2 | ✅ Done | Dependency audit (Dependabot weekly) |
-| #3 | ⬜ Todo | Code quality pass |
-| #4 | ✅ Done | Tooling (pre-commit + CI, mingw-w64 cross-compile) |
-| #5 | ✅ Done | Tests (11 Nova BOF tests, cross-compiled + CI verified) |
-| #6 | ✅ Done | Documentation |
-| #7 | ✅ Done | Branch protection |
+- Code quality pass
 
 > This project was uplifted for public release with the assistance of Claude (Anthropic).
 > Things should work, but some paths may not have been fully re-tested. PRs and fixes welcome.
