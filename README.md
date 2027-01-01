@@ -1,8 +1,8 @@
 # CLion Nova BOF Template
 
-A reusable project template for developing [Beacon Object Files (BOFs)](https://hstechdocs.helpsystems.com/manuals/cobaltstrike/current/userguide/content/topics/beacon-object-files_main.htm) in JetBrains CLion, using CMake and the [Nova](https://novapackage.helpsystems.com/) BOF testing framework.
+A reusable project template for developing [Beacon Object Files (BOFs)](https://hstechdocs.helpsystems.com/manuals/cobaltstrike/current/userguide/content/topics/beacon-object-files_main.htm) in JetBrains CLion, using CMake or per-example build scripts. Derived from the Cobalt Strike [BOF template](https://github.com/Cobalt-Strike/bof_template).
 
-> **Authorised use only.** BOFs produced with this template are for use in authorised red team engagements and security research only. Do not deploy against systems you do not own or have explicit written permission to test.
+> **Authorised use only.** BOFs produced with this template are for use in authorised red team engagements and security research only. Do not deploy against systems you do not own or have explicit written permission to test. Provided as is, with no warranty. You assume all responsibility for how you use it.
 
 ---
 
@@ -103,6 +103,16 @@ The script only compiles. To run the tests, load `bof_test_runner.cna` into a li
 | `cs_key_value` | Passes structured key-value data from Aggressor to the BOF |
 | `cs_read_virtual_memory` | Demonstrates Beacon's virtual memory read API |
 | `calc_popup` | Shows how to import a Win32 API from a BOF |
+
+---
+
+## Credits and licence
+
+Derived from https://github.com/Cobalt-Strike/bof_template, licensed under Apache-2.0. `beacon.h`, the examples other than `calc_popup`, and the tests come from that project. This project adds the CMake build, `src/user_bof.c`, `examples/calc_popup/`, and the CI and repository configuration.
+
+Upstream files changed here: `README.md`, `tests/build.sh`, and `.gitignore`.
+
+This project is also licensed under Apache-2.0: see [LICENSE](LICENSE).
 
 ---
 

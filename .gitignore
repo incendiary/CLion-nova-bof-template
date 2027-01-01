@@ -1,3 +1,5 @@
+# Modified from Cobalt-Strike/bof_template.
+
 # CMake build directories
 cmake-build-*
 build/

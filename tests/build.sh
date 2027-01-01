@@ -1,4 +1,5 @@
 #!/bin/bash
+# Modified from Cobalt-Strike/bof_template: include path and failure handling.
 set -e
 
 
