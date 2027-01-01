@@ -1,1 +1,4 @@
-cl.exe /c calc_popup.c /Fo:calc_popup.x64.obj /I..\..
+set PLAT=x86
+IF "%Platform%"=="x64" set PLAT=x64
+
+cl.exe /c /GS- calc_popup.c /Focalc_popup.%PLAT%.o /I..\..
