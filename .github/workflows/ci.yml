@@ -1,18 +1,50 @@
 name: CI
 
-on: [push, pull_request]
+on:
+  pull_request:
+  schedule:
+    - cron: "23 5 * * 1"
+
+permissions:
+  contents: read
 
 jobs:
-  build:
+  checks:
+    name: Checks
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read # gitleaks-action lists the PR's commits
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_VERSION: 8.30.1
+      - uses: trufflesecurity/trufflehog@3dc82c45120c916f3c5bbc5d56f4a75bbb70cb47 # v3.101.0
+        with:
+          version: 3.101.0
+          extra_args: --only-verified
       - name: Install mingw-w64
         run: sudo apt-get update && sudo apt-get install -y mingw-w64 cmake
       - name: Build test BOFs
         working-directory: tests
+        run: ./build.sh
+      - name: Build examples
+        # A build.sh reports only its last compile, so check for both objects.
         run: |
-          mkdir -p obj
-          bash build.sh
-      - name: CMake configure
-        run: cmake -B build -S .
+          for dir in examples/*/; do
+            (cd "$dir" && ./build.sh)
+            for source in "$dir"*.c; do
+              test -f "${source%.c}.x64.o"
+              test -f "${source%.c}.x86.o"
+            done
+          done
+      - name: Build with CMake
+        run: |
+          cmake -B build -S .
+          cmake --build build
+          test -f build/user_bof.x64.o
+          test -f build/user_bof.x86.o
