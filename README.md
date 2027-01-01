@@ -8,11 +8,11 @@ A reusable project template for developing [Beacon Object Files (BOFs)](https://
 
 ## Features
 
-- **CMake integration** — structured build system with a top-level `CMakeLists.txt`
-- **Cross-compilation scripts** — `build.sh` / `build.bat` in each example for 32-bit and 64-bit targets
-- **Cobalt Strike Aggressor scripts** — `.cna` loader scripts included alongside each BOF
-- **Example BOFs** — several ready-to-reference examples covering common patterns
-- **Unit test suite** — Nova-based test runner to validate BOF behaviour without a live C2
+- **CMake integration**: a top-level `CMakeLists.txt` that builds BOF object files
+- **Build scripts**: `build.sh` / `build.bat` in each example for 32-bit and 64-bit targets
+- **Cobalt Strike Aggressor scripts**: `.cna` loader scripts for the examples (all except `helloWorld`)
+- **Example BOFs**: several ready-to-reference examples covering common patterns
+- **Test suite**: test BOFs for the Beacon API, with a Cobalt Strike test runner
 
 ---
 
@@ -24,25 +24,18 @@ A reusable project template for developing [Beacon Object Files (BOFs)](https://
 ├── beacon.h                # Cobalt Strike Beacon API header
 ├── src/
 │   └── user_bof.c          # Placeholder for your own BOF code
-├── examples/
-│   ├── hello/              # "Hello World" BOF
-│   ├── helloWorld/         # Alternate hello variant
-│   ├── demo/               # Basic demo BOF
-│   ├── cs_beacon_info/     # Dump Beacon memory layout and mask info
-│   ├── cs_beacon_syscalls/ # Enumerate syscall addresses exposed by Beacon
-│   ├── cs_format_example/  # Formatted output via BeaconFormatPrintf
-│   ├── cs_key_value/       # Key-value data passing example
-│   └── cs_read_virtual_memory/ # Read a remote process's virtual memory
+├── examples/               # One BOF project per folder (see Examples reference)
 └── tests/
-    ├── src/                # Nova unit tests (integer, string, format, output, etc.)
-    ├── build.sh            # Build and run test suite
+    ├── src/                # Test BOFs (integer, string, format, output, etc.)
+    ├── build.sh            # Compiles the test BOFs
     └── bof_test_runner.cna # Cobalt Strike test runner
 ```
 
 Each example directory contains:
-- `<name>.c` — BOF source
-- `<name>.cna` — Aggressor script to load and invoke the BOF in Cobalt Strike
-- `build.sh` / `build.bat` — cross-compile to `.o` for both architectures
+- one or more `.c` BOF sources
+- `<name>.cna`: Aggressor script to load and invoke the BOF in Cobalt Strike (not in `helloWorld`)
+- `build.sh`: cross-compiles to `.o` for both architectures
+- `build.bat`: compiles to `.o` with MSVC, for the architecture of the Developer Command Prompt
 
 ---
 
@@ -87,14 +80,14 @@ cd examples/cs_beacon_info
 
 Load the `.o` file into Cobalt Strike via the corresponding `.cna` Aggressor script.
 
-### Run the test suite
+### Build the test suite
 
 ```bash
 cd tests
-./build.sh
+./build.sh       # compiles the test BOFs into tests/obj/
 ```
 
-Or load `bof_test_runner.cna` into a live Cobalt Strike instance to run tests against a real Beacon.
+The script only compiles. To run the tests, load `bof_test_runner.cna` into a live Cobalt Strike instance.
 
 ---
 
@@ -108,21 +101,14 @@ Or load `bof_test_runner.cna` into a live Cobalt Strike instance to run tests ag
 | `cs_beacon_syscalls` | Enumerates syscall numbers and jump addresses exposed through Beacon's API |
 | `cs_format_example` | Demonstrates `BeaconFormatAlloc` / `BeaconFormatPrintf` / `BeaconFormatToString` |
 | `cs_key_value` | Passes structured key-value data from Aggressor to the BOF |
-| `cs_read_virtual_memory` | Reads memory from a target process and returns it to the operator |
+| `cs_read_virtual_memory` | Demonstrates Beacon's virtual memory read API |
+| `calc_popup` | Shows how to import a Win32 API from a BOF |
 
 ---
 
 ## Roadmap
 
-| # | Status | Description |
-|---|--------|-------------|
-| #1 | ✅ Done | Secret scan (gitleaks + TruffleHog, pre-commit + CI) |
-| #2 | ✅ Done | Dependency audit (Dependabot weekly) |
-| #3 | ⬜ Todo | Code quality pass |
-| #4 | ✅ Done | Tooling (pre-commit + CI, mingw-w64 cross-compile) |
-| #5 | ✅ Done | Tests (11 Nova BOF tests, cross-compiled + CI verified) |
-| #6 | ✅ Done | Documentation |
-| #7 | ✅ Done | Branch protection |
+- Code quality pass
 
 > This project was uplifted for public release with the assistance of Claude (Anthropic).
 > Things should work, but some paths may not have been fully re-tested. PRs and fixes welcome.
